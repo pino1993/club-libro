@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { eGoogleItaliano, eOpenLibraryItaliano, italianoPrima, mappaGoogleVolume, mappaOpenLibrary, type GoogleVolume, type LibroTrovato, type OpenLibraryDoc } from '../_shared/libri.ts'
+import { eGoogleItaliano, eOpenLibraryItaliano, mappaGoogleVolume, mappaOpenLibrary, type GoogleVolume, type LibroTrovato, type OpenLibraryDoc } from '../_shared/libri.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -19,10 +19,8 @@ async function cercaGoogle(q: string, key: string): Promise<LibroTrovato[]> {
     if (!res.ok) throw new Error(`Google Books ${res.status}`)
     return ((await res.json()) as { items?: GoogleVolume[] }).items ?? []
   }
-  // Prima i libri in italiano, poi gli altri (senza duplicati) per non perdere i titoli stranieri.
-  const [it, tutti] = await Promise.all([leggi(`${base}&langRestrict=it`), leggi(base)])
-  const visti = new Set(it.map((v) => v.id))
-  const volumi = italianoPrima([...it, ...tutti.filter((v) => !visti.has(v.id))], eGoogleItaliano).slice(0, 12)
+  // Solo edizioni in italiano.
+  const volumi = (await leggi(`${base}&langRestrict=it`)).filter(eGoogleItaliano).slice(0, 12)
   return volumi.map(mappaGoogleVolume).filter((l): l is LibroTrovato => l !== null)
 }
 
@@ -31,7 +29,8 @@ async function cercaOpenLibrary(q: string): Promise<LibroTrovato[]> {
   const res = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'ClubDelLibro/1.0' } })
   if (!res.ok) throw new Error(`Open Library ${res.status}`)
   const data = (await res.json()) as { docs?: OpenLibraryDoc[] }
-  return italianoPrima(data.docs ?? [], eOpenLibraryItaliano)
+  return (data.docs ?? [])
+    .filter(eOpenLibraryItaliano)
     .slice(0, 12)
     .map(mappaOpenLibrary)
     .filter((l): l is LibroTrovato => l !== null)
