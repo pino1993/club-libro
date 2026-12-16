@@ -291,9 +291,12 @@ Le variabili CSS in `styles/tokens.css` cambiano con `.dark`, così ogni compone
 - **Locale**: `supabase start` (Docker) + `seed.sql` (4 membri, 8 proposte, 1 incontro).
 - **pgTAP**: limite 1 breve + 1 libero; breve > 250 pag. rifiutato; con `turni_attesa = 2` il vincitore rientra alla terza estrazione e non può proporre nel frattempo; alternanza in modalità `alternata`; errore senza candidati; non-admin non estrae né cambia `club_settings`; voto fuori fase o fuori scala (0, 6) rifiutato; un membro non cambia `ruolo`/`stato`; utente `in_attesa` non legge nulla.
 - **Vitest** (`npm test`): mapping Google Books / Open Library → libro (pagine mancanti, copertina http→https), calcolo categoria.
-- **Playwright** (`npm run test:e2e`, richiede `supabase start`): login OTP con codice letto da Mailpit → proposta manuale sullo scaffale → ritiro, su viewport iPhone 13. Riusa il dev server sulla 5173 (Vite 8 non ne avvia due per progetto).
+- **Playwright** (`npm run test:e2e`, richiede `supabase start`): login OTP con codice letto da Mailpit → proposta manuale sullo scaffale → ritiro, su viewport iPhone 13. `mese.spec.ts`: ciclo completo con due browser (admin + membro): estrazione vista in diretta, invito, presenza, voto a freddo e finale, riepilogo, chiusura. Ogni run consuma un libro del seed: `supabase db reset` ogni ~6 run o dopo un run fallito. Riusa il dev server sulla 5173 (Vite 8 non ne avvia due per progetto).
+- **Realtime**: in pubblicazione `books`, `draws`, `meetings`, `meeting_attendance`, `reading_progress`, `club_settings`. `reviews` esclusa (RLS nasconde i voti altrui): i conteggi arrivano da `meeting_stats` ogni 15 s. `useRealtime` invalida le query anche al `SUBSCRIBED`, per recuperare modifiche avvenute prima dell'iscrizione.
+- **Deploy**: il push su GitHub ridistribuisce solo il frontend (Vercel). DB e funzioni da CLI: `npx supabase db push --remote` e `npx supabase functions deploy cerca-libri`. Nel progetto cloud mancano i grant di default a `authenticated`: ogni nuova tabella va concessa esplicitamente in migrazione (vedi `20261216220000_grants_authenticated.sql`). Google OAuth resta in modalità "Test": ogni Gmail va aggiunta come test user.
+- **Lezione appresa**: `random()` dentro una `WHERE` viene rivalutato per riga (sorteggio non uniforme, a volte nessun vincitore). Va calcolato una volta in una variabile (`20261216232000_fix_sorteggio.sql`).
 - **CI**: lint + typecheck + test su ogni PR; deploy Vercel automatico; `supabase db push` su merge in `main`.
-- **Keep-alive**: workflow settimanale con una query leggera.
+- **Keep-alive**: `.github/workflows/keep-alive.yml` (lun e gio) chiama `rpc/ping`; secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
 - **Backup**: workflow mensile `supabase db dump` come artifact.
 - **Privacy**: solo nome, email, avatar; nessun tracking.
 
@@ -305,7 +308,7 @@ Le variabili CSS in `styles/tokens.css` cambiano con `.dark`, così ogni compone
 |---|---|---|
 | 16–20 dic | Setup, design system, schema | Repo, Vite+TS+Tailwind con token e font, componenti base (`Button`, `Card`, `BookCover`); Supabase locale, migrazioni + RLS + seed, pgTAP verdi; progetto Google Cloud (OAuth + chiave Books); SMTP configurato. |
 | 21–24 dic | Auth + Proposte ✅ (preview da fare) | Login Google + OTP, approvazione membri, Edge Function ricerca libri, proposte con limiti e scaffale. Deploy di preview. |
-| 27–30 dic | Estrazione + Incontro + Voti | RPC estrazione + animazione, invito con presenze, segnalibro, fasi di voto, riepilogo, Realtime. |
+| 27–30 dic | Estrazione + Incontro + Voti ✅ | RPC estrazione + animazione, invito con presenze, segnalibro, fasi di voto, riepilogo, Realtime. |
 | 31 dic–3 gen | PWA + prova generale | Icone, manifest, SW, tema scuro; installazione su iPhone e Android **con login Google provato dalla PWA installata**; prova completa con i 4 membri; reset dati di prova. |
 | Primi di gennaio | 🚀 Lancio | Link sul gruppo WhatsApp, approvazioni, proposte, **prima estrazione ufficiale**. Poi P1 (Libreria, Profilo). |
 

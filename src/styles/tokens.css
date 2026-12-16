@@ -59,3 +59,14 @@
     @apply font-serif tracking-tight;
   }
 }
+
+@keyframes cadi {
+  to {
+    transform: translateY(105vh) rotate(var(--giro, 360deg));
+    opacity: 0.9;
+  }
+}
+
+.confetto {
+  animation: cadi 3s ease-in forwards;
+}

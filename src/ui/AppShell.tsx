@@ -1,4 +1,4 @@
-import { BookMarked, Home, LibraryBig, LogOut, Settings, Wine } from 'lucide-react'
+import { BookMarked, Dices, Home, LibraryBig, LogOut, Settings, Wine } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { Avatar } from './Avatar'
@@ -6,6 +6,7 @@ import { Avatar } from './Avatar'
 const tabs = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/proposte', label: 'Proposte', icon: BookMarked },
+  { to: '/estrazione', label: 'Estrazione', icon: Dices },
   { to: '/incontro', label: 'Incontro', icon: Wine },
   { to: '/libreria', label: 'Libreria', icon: LibraryBig },
 ]
@@ -40,7 +41,7 @@ export function AppShell() {
         aria-label="Navigazione principale"
         className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {tabs.map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
               <NavLink

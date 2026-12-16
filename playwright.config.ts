@@ -7,6 +7,8 @@ const ANON_LOCALE =
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,
+  // I test condividono il database locale: uno alla volta.
+  workers: 1,
   retries: 0,
   use: {
     ...devices['iPhone 13'],

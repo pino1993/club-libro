@@ -2,7 +2,9 @@ import { createBrowserRouter } from 'react-router'
 import { GuestOnly, RequireAdmin, RequireMember } from '../auth/guards'
 import Membri from '../pages/admin/Membri'
 import Attesa from '../pages/Attesa'
+import Estrazione from '../pages/Estrazione'
 import Home from '../pages/Home'
+import Incontro from '../pages/Incontro'
 import Login from '../pages/Login'
 import Privacy from '../pages/Privacy'
 import Proposte from '../pages/Proposte'
@@ -21,7 +23,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Home /> },
           { path: 'proposte', element: <Proposte /> },
-          { path: 'incontro', element: <Prossimamente titolo="Incontro" /> },
+          { path: 'estrazione', element: <Estrazione /> },
+          { path: 'incontro', element: <Incontro /> },
           { path: 'libreria', element: <Prossimamente titolo="La nostra libreria" /> },
           { element: <RequireAdmin />, children: [{ path: 'admin/membri', element: <Membri /> }] },
         ],

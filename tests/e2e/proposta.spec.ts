@@ -1,33 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
-
-// Richiede `supabase start` con il seed: Marco è un membro attivo. I codici OTP arrivano su Mailpit.
-const MAILPIT = 'http://127.0.0.1:54324/api/v1'
-const EMAIL = 'marco@club.test'
-
-async function codiceOtp(page: Page): Promise<string> {
-  for (let i = 0; i < 20; i++) {
-    const res = await page.request.get(`${MAILPIT}/search?query=to:${encodeURIComponent(EMAIL)}`)
-    const { messages } = await res.json()
-    if (messages?.length) {
-      const msg = await (await page.request.get(`${MAILPIT}/message/${messages[0].ID}`)).json()
-      const codice = /\b\d{6}\b/.exec(msg.Text)?.[0]
-      if (codice) return codice
-    }
-    await page.waitForTimeout(500)
-  }
-  throw new Error('Codice OTP non arrivato su Mailpit')
-}
+import { expect, test } from '@playwright/test'
+import { entra } from './login'
 
 test('un membro entra con il codice e propone un libro a mano', async ({ page }) => {
-  await page.request.delete(`${MAILPIT}/messages`)
-  page.on('dialog', (d) => d.accept())
-
-  await page.goto('/')
-  await expect(page).toHaveURL(/\/login$/)
-  await page.getByLabel('La tua email').fill(EMAIL)
-  await page.getByRole('button', { name: 'Ricevi un codice via email' }).click()
-  await page.getByLabel('Codice').fill(await codiceOtp(page))
-  await page.getByRole('button', { name: 'Entra nel club' }).click()
+  await entra(page, 'marco@club.test')
 
   await page.getByRole('link', { name: 'Proposte' }).click()
   const breve = page.getByRole('region', { name: 'Il tuo scaffale' }).locator('> div').first()
