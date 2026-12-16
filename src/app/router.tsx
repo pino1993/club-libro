@@ -1,0 +1,32 @@
+import { createBrowserRouter } from 'react-router'
+import { GuestOnly, RequireAdmin, RequireMember } from '../auth/guards'
+import Membri from '../pages/admin/Membri'
+import Attesa from '../pages/Attesa'
+import Home from '../pages/Home'
+import Login from '../pages/Login'
+import Privacy from '../pages/Privacy'
+import Proposte from '../pages/Proposte'
+import { Prossimamente } from '../pages/Prossimamente'
+import { AppShell } from '../ui/AppShell'
+
+export const router = createBrowserRouter([
+  { element: <GuestOnly />, children: [{ path: '/login', element: <Login /> }] },
+  { path: '/attesa', element: <Attesa /> },
+  { path: '/privacy', element: <Privacy /> },
+  {
+    element: <RequireMember />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { index: true, element: <Home /> },
+          { path: 'proposte', element: <Proposte /> },
+          { path: 'incontro', element: <Prossimamente titolo="Incontro" /> },
+          { path: 'libreria', element: <Prossimamente titolo="La nostra libreria" /> },
+          { element: <RequireAdmin />, children: [{ path: 'admin/membri', element: <Membri /> }] },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <Prossimamente titolo="Pagina non trovata" /> },
+])

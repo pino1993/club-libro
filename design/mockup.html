@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club del Libro — Mockup "Salotto letterario"</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: { paper:'#F7F1E6', surface:'#FFFBF4', ink:'#2A211C', muted:'#7A6A5C', wine:'#7B2D3B',
+              library:'#2F4A3F', gold:'#C49A3A', line:'#E6DCCB',
+              npaper:'#1A1512', nsurface:'#241D19', nink:'#F1E7D6', nmuted:'#B3A390', nwine:'#C9607A' },
+    fontFamily: { serif:['Fraunces','Georgia','serif'], sans:['Inter','system-ui','sans-serif'] },
+    boxShadow: { card:'0 1px 2px rgba(42,33,28,.06), 0 8px 24px rgba(42,33,28,.08)',
+                 phone:'0 30px 60px -20px rgba(42,33,28,.35)' } } } };
+</script>
+<style>
+  body { background:#EDE4D3; }
+  .paper-tex { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .13 0 0 0 0 .11 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .phone { width:340px; height:720px; border-radius:44px; border:10px solid #2A211C; overflow:hidden; position:relative; }
+  .cover { aspect-ratio:2/3; border-radius:4px; position:relative; overflow:hidden;
+           box-shadow: inset 7px 0 8px -5px rgba(0,0,0,.45), 0 6px 14px rgba(42,33,28,.25); }
+  .cover::after { content:''; position:absolute; inset:8% 10%; border:1px solid rgba(224,188,98,.7); }
+  .spine { border-radius:3px 3px 1px 1px; box-shadow: inset 3px 0 4px -2px rgba(0,0,0,.35), inset -2px 0 3px -2px rgba(255,255,255,.25); }
+  .shelf { height:12px; background:linear-gradient(#8A5A3B,#5E3B25); border-radius:2px; box-shadow:0 6px 10px -4px rgba(0,0,0,.4); }
+  .ticket { -webkit-mask: radial-gradient(circle 10px at 0 62%, transparent 98%, #000) , radial-gradient(circle 10px at 100% 62%, transparent 98%, #000);
+            -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .ribbon { clip-path: polygon(0 0,100% 0,100% 100%,50% 82%,0 100%); }
+  .glow { box-shadow:0 0 0 3px #C49A3A, 0 0 22px 6px rgba(196,154,58,.55); transform:translateY(-10px); }
+  @keyframes sweep { 0%{left:-10%} 100%{left:100%} }
+  .sweep { position:absolute; top:0; bottom:12px; width:28px; background:linear-gradient(90deg,transparent,rgba(224,188,98,.55),transparent); animation:sweep 2.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce){ .sweep{ animation:none; display:none; } }
+</style>
+</head>
+<body class="font-sans text-ink">
+
+<header class="max-w-6xl mx-auto px-6 pt-10 pb-6 flex items-end justify-between flex-wrap gap-4">
+  <div class="flex items-center gap-4">
+    <!-- Logo: libro aperto + nastro segnalibro + stella -->
+    <svg width="56" height="56" viewBox="0 0 64 64" aria-label="Logo Club del Libro">
+      <rect width="64" height="64" rx="16" fill="#7B2D3B"/>
+      <path d="M10 20c8-3 15-2 22 3 7-5 14-6 22-3v26c-8-3-15-2-22 3-7-5-14-6-22-3z" fill="#F7F1E6"/>
+      <path d="M32 23v26" stroke="#E6DCCB" stroke-width="1.5"/>
+      <path d="M29 22h6v20l-3-3-3 3z" fill="#C49A3A"/>
+      <path d="M46 11l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" fill="#E0BC62"/>
+    </svg>
+    <div>
+      <p class="text-sm uppercase tracking-[.2em] text-muted">Design system</p>
+      <h1 class="font-serif text-4xl font-semibold">Salotto letterario</h1>
+    </div>
+  </div>
+  <div class="flex gap-2 text-xs">
+    <span class="flex items-center gap-2 bg-surface rounded-full px-3 py-1.5 shadow-card"><i class="w-3 h-3 rounded-full bg-paper border border-line"></i>paper</span>
+    <span class="flex items-center gap-2 bg-surface rounded-full px-3 py-1.5 shadow-card"><i class="w-3 h-3 rounded-full bg-ink"></i>ink</span>
+    <span class="flex items-center gap-2 bg-surface rounded-full px-3 py-1.5 shadow-card"><i class="w-3 h-3 rounded-full bg-wine"></i>wine</span>
+    <span class="flex items-center gap-2 bg-surface rounded-full px-3 py-1.5 shadow-card"><i class="w-3 h-3 rounded-full bg-library"></i>library</span>
+    <span class="flex items-center gap-2 bg-surface rounded-full px-3 py-1.5 shadow-card"><i class="w-3 h-3 rounded-full bg-gold"></i>gold</span>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 pb-16 grid gap-10 justify-items-center" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">
+
+  <!-- ============ 1. LOGIN ============ -->
+  <figure>
+    <div class="phone bg-wine shadow-phone text-paper">
+      <div class="absolute inset-0 opacity-20" style="background:radial-gradient(circle at 30% 20%,#C49A3A 0,transparent 45%)"></div>
+      <div class="relative h-full flex flex-col px-7 pt-20 pb-10">
+        <div class="ribbon absolute top-0 right-10 w-8 h-28 bg-gold"></div>
+        <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20c9-3 16-2 24 3 8-5 15-6 24-3v28c-9-3-16-2-24 3-8-5-15-6-24-3z" fill="#F7F1E6"/><path d="M29 22h6v20l-3-3-3 3z" fill="#C49A3A"/></svg>
+        <p class="mt-8 text-sm tracking-[.25em] uppercase text-paper/70">dal 2027</p>
+        <h2 class="font-serif text-[40px] leading-[1.05] font-semibold mt-1">Club<br>del Libro</h2>
+        <p class="font-serif italic text-lg text-paper/80 mt-4">«Una pagina al mese,<br>una sera insieme.»</p>
+        <div class="mt-auto space-y-3">
+          <button class="w-full h-14 rounded-full bg-paper text-ink font-medium flex items-center justify-center gap-3">
+            <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
+            Continua con Google
+          </button>
+          <button class="w-full h-14 rounded-full border border-paper/40 text-paper font-medium">Ricevi un codice via email</button>
+          <p class="text-center text-xs text-paper/60 pt-2">Solo per i membri del club · l'admin approva i nuovi ingressi</p>
+        </div>
+      </div>
+    </div>
+    <figcaption class="text-center mt-4 font-serif text-lg">Accesso</figcaption>
+  </figure>
+
+  <!-- ============ 2. HOME ============ -->
+  <figure>
+    <div class="phone bg-paper paper-tex shadow-phone">
+      <div class="h-full overflow-hidden flex flex-col">
+        <div class="px-5 pt-12 flex items-center justify-between">
+          <div><p class="text-xs text-muted">Buonasera, Giulia</p><h3 class="font-serif text-2xl font-semibold">Il libro del mese</h3></div>
+          <img alt="" class="w-10 h-10 rounded-full ring-2 ring-gold" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%232F4A3F'/%3E%3Ctext x='20' y='26' font-size='16' text-anchor='middle' fill='%23F7F1E6' font-family='Georgia'%3EG%3C/text%3E%3C/svg%3E">
+        </div>
+
+        <div class="px-5 mt-4 flex gap-4">
+          <div class="cover w-28 shrink-0 bg-library flex items-end px-5 pb-6">
+                      <p class="font-serif text-paper text-[13px] leading-tight relative z-10">Il fu<br>Mattia<br>Pascal</p>
+          </div>
+          <div class="flex flex-col py-1">
+            <span class="self-start text-[11px] font-medium px-2 py-0.5 rounded-full bg-library/10 text-library">Libero · 280 pag.</span>
+            <h4 class="font-serif text-xl font-semibold mt-2 leading-tight">Il fu Mattia Pascal</h4>
+            <p class="text-sm text-muted">Luigi Pirandello</p>
+            <p class="text-xs mt-auto text-muted">Proposto e moderato da</p>
+            <p class="text-sm font-medium">Marco 🎙️</p>
+          </div>
+        </div>
+
+        <!-- Invito -->
+        <div class="mx-5 mt-5 ticket bg-surface rounded-2xl shadow-card overflow-hidden">
+          <div class="flex">
+            <div class="bg-wine text-paper w-20 flex flex-col items-center justify-center py-3">
+              <span class="text-xs uppercase tracking-widest">gio</span>
+              <span class="font-serif text-3xl font-semibold leading-none">23</span>
+              <span class="text-xs uppercase tracking-widest">gen</span>
+            </div>
+            <div class="p-3 text-sm">
+              <p class="font-medium">Ore 20:30 · Casa di Sara</p>
+              <p class="text-muted text-xs mt-0.5">🍷 Nero d'Avola e arancini, in onore della Sicilia</p>
+            </div>
+          </div>
+          <div class="border-t border-dashed border-line p-3 flex gap-2">
+            <button class="flex-1 h-11 rounded-full bg-wine text-paper text-sm font-medium">✓ Ci sono</button>
+            <button class="flex-1 h-11 rounded-full border border-line text-sm text-muted">Non ci sono</button>
+          </div>
+        </div>
+
+        <!-- Segnalibro -->
+        <div class="mx-5 mt-5">
+          <div class="flex justify-between items-baseline"><p class="font-serif text-lg font-semibold">Il tuo segnalibro</p><p class="text-sm"><b>62%</b> <span class="text-muted">· pag. 174</span></p></div>
+          <div class="relative mt-3 h-3 rounded-full bg-line">
+            <div class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-wine/70 to-wine" style="width:62%"></div>
+            <div class="ribbon absolute -top-2 w-5 h-8 bg-wine shadow" style="left:calc(62% - 10px)"></div>
+          </div>
+          <div class="mt-5 space-y-2 text-sm">
+            <div class="flex items-center gap-2"><span class="w-16 text-muted">Marco</span><div class="flex-1 h-1.5 bg-line rounded-full"><div class="h-full bg-library rounded-full" style="width:100%"></div></div><span class="w-9 text-right">100%</span></div>
+            <div class="flex items-center gap-2"><span class="w-16 text-muted">Sara</span><div class="flex-1 h-1.5 bg-line rounded-full"><div class="h-full bg-library rounded-full" style="width:80%"></div></div><span class="w-9 text-right">80%</span></div>
+            <div class="flex items-center gap-2"><span class="w-16 text-muted">Luca</span><div class="flex-1 h-1.5 bg-line rounded-full"><div class="h-full bg-library rounded-full" style="width:35%"></div></div><span class="w-9 text-right">35%</span></div>
+          </div>
+        </div>
+
+        <nav class="mt-auto bg-surface border-t border-line h-16 grid grid-cols-4 text-[11px] text-muted">
+          <span class="flex flex-col items-center justify-center text-wine font-medium">📖<span>Home</span></span>
+          <span class="flex flex-col items-center justify-center">✍️<span>Proposte</span></span>
+          <span class="flex flex-col items-center justify-center">🕯️<span>Incontro</span></span>
+          <span class="flex flex-col items-center justify-center">📚<span>Libreria</span></span>
+        </nav>
+      </div>
+    </div>
+    <figcaption class="text-center mt-4 font-serif text-lg">Home · Libro del mese</figcaption>
+  </figure>
+
+  <!-- ============ 3. ESTRAZIONE ============ -->
+  <figure>
+    <div class="phone bg-[#1A1512] shadow-phone text-nink">
+      <div class="absolute inset-0" style="background:radial-gradient(circle at 50% 30%,rgba(196,154,58,.22),transparent 60%)"></div>
+      <div class="relative h-full flex flex-col px-5 pt-12 pb-8">
+        <p class="text-xs uppercase tracking-[.25em] text-nmuted text-center">Turno 4 · Modalità alternata</p>
+        <h3 class="font-serif text-3xl font-semibold text-center mt-1">Il destino sceglie…</h3>
+        <p class="text-center mt-2"><span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-gold/20 text-[#E0BC62]">Mese breve · ≤ 250 pagine</span></p>
+
+        <div class="mt-12 relative">
+          <div class="sweep"></div>
+          <div class="flex items-end justify-center gap-1.5 h-48">
+            <div class="spine w-9 h-40 bg-[#2F4A3F] flex items-center justify-center"><span class="[writing-mode:vertical-rl] rotate-180 text-[10px] font-serif text-paper/90">Le notti bianche</span></div>
+            <div class="spine w-7 h-36 bg-[#8C6A3A] flex items-center justify-center"><span class="[writing-mode:vertical-rl] rotate-180 text-[10px] font-serif text-paper/90">Novecento</span></div>
+            <div class="spine w-10 h-44 bg-[#7B2D3B] glow flex items-center justify-center"><span class="[writing-mode:vertical-rl] rotate-180 text-[10px] font-serif text-paper">Cuore di cane</span></div>
+            <div class="spine w-8 h-38 bg-[#3B4A6B] flex items-center justify-center" style="height:9.5rem"><span class="[writing-mode:vertical-rl] rotate-180 text-[10px] font-serif text-paper/90">Seta</span></div>
+            <div class="spine w-8 h-36 bg-[#5A524A] opacity-40 grayscale flex items-center justify-center relative"><span class="[writing-mode:vertical-rl] rotate-180 text-[10px] font-serif text-paper/90">Il visconte</span></div>
+          </div>
+          <div class="shelf"></div>
+        </div>
+        <p class="text-xs text-nmuted text-center mt-3">🕸️ Marco è in pausa · torna in gara tra 1 turno</p>
+
+        <div class="mt-8 rounded-2xl bg-[#241D19] border border-[#3A2F28] p-4 flex gap-3 items-center">
+          <span class="text-2xl">✨</span>
+          <div class="text-sm"><p class="font-serif text-lg text-[#E0BC62]">Cuore di cane</p><p class="text-nmuted">M. Bulgakov · proposto da Sara</p></div>
+        </div>
+
+        <button class="mt-auto h-14 rounded-full bg-[#C49A3A] text-[#1A1512] font-semibold">Conferma estrazione ufficiale</button>
+        <p class="text-[11px] text-nmuted text-center mt-2">Visibile solo all'admin · l'esito arriva a tutti in tempo reale</p>
+      </div>
+    </div>
+    <figcaption class="text-center mt-4 font-serif text-lg">Estrazione · tema notte</figcaption>
+  </figure>
+
+  <!-- ============ 4. VOTO ============ -->
+  <figure>
+    <div class="phone bg-paper paper-tex shadow-phone">
+      <div class="h-full flex flex-col px-5 pt-12 pb-8">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-line text-muted line-through">Voto a freddo</span>
+          <span class="text-muted">→</span>
+          <span class="px-2.5 py-1 rounded-full bg-wine text-paper font-medium">Voto finale</span>
+        </div>
+        <h3 class="font-serif text-[26px] font-semibold mt-3 leading-tight">Com'è andata,<br>dopo averne parlato?</h3>
+
+                <div class="mt-4 bg-surface rounded-2xl shadow-card p-4">
+          <p class="text-xs text-muted">A freddo avevi dato</p>
+          <p class="text-2xl tracking-[.2em] text-gold/60">★★★☆☆</p>
+          <p class="text-xs text-muted mt-4">Il tuo voto finale</p>
+          <p class="text-[44px] leading-none tracking-[.12em] text-gold drop-shadow-sm">★★★★<span class="text-line">★</span></p>
+          <p class="text-xs text-library mt-2 font-medium">↑ +1 rispetto al voto a freddo</p>
+        </div>
+
+        <div class="mt-6 bg-surface rounded-2xl shadow-card p-4 relative">
+          <span class="absolute -top-3 left-4 font-serif text-6xl leading-none text-gold">“</span>
+          <p class="font-serif italic text-lg leading-snug mt-3">Io sono il fu Mattia Pascal.</p>
+          <p class="text-xs text-muted mt-3">— La tua citazione · facoltativa</p>
+        </div>
+
+        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded-xl bg-surface p-2.5 shadow-card"><p class="font-serif text-2xl font-semibold">3,2</p><p class="text-[11px] text-muted">a freddo</p></div>
+                  <div class="rounded-xl bg-surface p-2.5 shadow-card"><p class="font-serif text-2xl font-semibold text-wine">4,1</p><p class="text-[11px] text-muted">finale</p></div>
+                  <div class="rounded-xl bg-surface p-2.5 shadow-card"><p class="font-serif text-2xl font-semibold text-library">+0,9</p><p class="text-[11px] text-muted">scarto</p></div>
+        </div>
+
+                <button class="mt-auto shrink-0 h-14 rounded-full bg-wine text-paper font-medium">Salva il voto</button>
+      </div>
+    </div>
+    <figcaption class="text-center mt-4 font-serif text-lg">Votazione finale</figcaption>
+  </figure>
+
+</main>
+</body>
+</html>

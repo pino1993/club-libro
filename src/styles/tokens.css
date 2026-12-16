@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* "Salotto letterario": i colori sono variabili CSS così il tema scuro li sostituisce senza duplicare le classi. */
+:root {
+  --paper: #f7f1e6;
+  --surface: #fffbf4;
+  --ink: #2a211c;
+  --ink-muted: #7a6a5c;
+  --wine: #7b2d3b;
+  --library: #2f4a3f;
+  --gold: #c49a3a;
+  --line: #e6dccb;
+}
+
+.dark {
+  --paper: #1a1512;
+  --surface: #241d19;
+  --ink: #f1e7d6;
+  --ink-muted: #b3a390;
+  --wine: #c9607a;
+  --library: #7fa894;
+  --gold: #e0bc62;
+  --line: #3a2f28;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-wine: var(--wine);
+  --color-library: var(--library);
+  --color-gold: var(--gold);
+  --color-line: var(--line);
+
+  --font-serif: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --shadow-book: 0 1px 2px rgb(42 33 28 / 0.12), 0 8px 24px -8px rgb(42 33 28 / 0.35);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply min-h-dvh bg-paper font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif tracking-tight;
+  }
+}
