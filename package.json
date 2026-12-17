@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
-    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts"
+    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
+    "icons": "pwa-assets-generator"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",
@@ -30,12 +31,14 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.97.0",
     "supabase": "^3.6.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^4.1.12"
   }
 }

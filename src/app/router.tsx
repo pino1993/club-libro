@@ -5,8 +5,10 @@ import Attesa from '../pages/Attesa'
 import Estrazione from '../pages/Estrazione'
 import Home from '../pages/Home'
 import Incontro from '../pages/Incontro'
+import Libreria, { LibroLetto } from '../pages/Libreria'
 import Login from '../pages/Login'
 import Privacy from '../pages/Privacy'
+import Profilo from '../pages/Profilo'
 import Proposte from '../pages/Proposte'
 import { Prossimamente } from '../pages/Prossimamente'
 import { AppShell } from '../ui/AppShell'
@@ -25,7 +27,9 @@ export const router = createBrowserRouter([
           { path: 'proposte', element: <Proposte /> },
           { path: 'estrazione', element: <Estrazione /> },
           { path: 'incontro', element: <Incontro /> },
-          { path: 'libreria', element: <Prossimamente titolo="La nostra libreria" /> },
+          { path: 'libreria', element: <Libreria /> },
+          { path: 'libreria/:id', element: <LibroLetto /> },
+          { path: 'profilo', element: <Profilo /> },
           { element: <RequireAdmin />, children: [{ path: 'admin/membri', element: <Membri /> }] },
         ],
       },

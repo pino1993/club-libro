@@ -58,4 +58,20 @@ test('estrazione, incontro e voti fino alla chiusura del libro', async ({ browse
 
   await giulia.getByRole('button', { name: "Chiudi il libro e apri l'estrazione" }).click()
   await expect(giulia.getByText('Il libro è chiuso: vai alla prossima estrazione →')).toBeVisible()
+
+  // Il libro chiuso entra in libreria; il dettaglio mostra i voti e la citazione.
+  await marco.getByRole('link', { name: 'Libreria' }).click()
+  await marco.getByRole('link', { name: new RegExp(titolo) }).first().click()
+  await expect(marco.getByRole('heading', { level: 1, name: titolo })).toBeVisible()
+  await expect(marco.getByText('Una frase da ricordare')).toBeVisible()
+
+  // Profilo: tessera con il voto dato e cambio tema, che resta dopo il ricaricamento.
+  await marco.getByRole('link', { name: 'Profilo' }).click()
+  await expect(marco.getByText('Tessera del club')).toBeVisible()
+  await marco.getByText('Notte', { exact: true }).click()
+  await expect(marco.locator('html')).toHaveClass(/dark/)
+  await marco.reload()
+  await expect(marco.locator('html')).toHaveClass(/dark/)
+  await marco.getByText('Giorno', { exact: true }).click()
+  await expect(marco.locator('html')).not.toHaveClass(/dark/)
 })

@@ -27,7 +27,11 @@ export function AppShell() {
             <Settings size={20} />
           </NavLink>
         )}
-        {profile && <Avatar nome={profile.nome} url={profile.avatar_url} size={32} />}
+        {profile && (
+          <NavLink to="/profilo" aria-label="Profilo" className="rounded-full focus-visible:outline-2 focus-visible:outline-gold">
+            <Avatar nome={profile.nome} url={profile.avatar_url} size={32} />
+          </NavLink>
+        )}
         <button onClick={signOut} aria-label="Esci" className="grid size-10 place-items-center rounded-full text-ink-muted hover:text-ink">
           <LogOut size={18} />
         </button>

@@ -402,7 +402,7 @@ function Stelle({ valore, onChange }: { valore: number | null; onChange: (v: num
   )
 }
 
-function Riepilogo({ meetingId }: { meetingId: string }) {
+export function Riepilogo({ meetingId }: { meetingId: string }) {
   const { data: stats } = useStats(meetingId, false)
   const { data: voti = [] } = useQuery({
     queryKey: ['voti', meetingId],
@@ -422,7 +422,7 @@ function Riepilogo({ meetingId }: { meetingId: string }) {
         <Dato etichetta="A freddo" valore={stats?.media_freddo} />
         <Dato etichetta="Finale" valore={stats?.media_finale} forte />
         <Dato etichetta="Scarto" valore={stats?.scarto} segno />
-        <p className="col-span-3 text-xs text-ink-muted">{stats?.votanti_finale ?? 0} voti finali</p>
+        <p className="col-span-3 text-xs text-ink-muted">{stats?.votanti_finale === 1 ? '1 voto finale' : `${stats?.votanti_finale ?? 0} voti finali`}</p>
       </Card>
 
       {voti.length > 0 && (
@@ -497,6 +497,7 @@ function AdminFase({ incontro, libroInLettura }: { incontro: Meeting; libroInLet
       queryClient.invalidateQueries({ queryKey: ['libro-corrente'] })
       queryClient.invalidateQueries({ queryKey: ['ultimo-incontro'] })
       queryClient.invalidateQueries({ queryKey: ['estrazione'] })
+      queryClient.invalidateQueries({ queryKey: ['classifica'] })
     },
   })
 

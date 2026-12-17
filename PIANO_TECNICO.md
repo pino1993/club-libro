@@ -195,8 +195,8 @@ revoke update (ruolo, stato) on profiles from authenticated;
 | P0 | Estrazione | Modalità e categoria del turno; **scaffale dei candidati** con gli esclusi in grigio; admin: "Conferma estrazione ufficiale" (conferma) → animazione → coriandoli. Esito in tempo reale per tutti (Realtime). |
 | P0 | Votazione | Voto a freddo / finale (1–5 interi) + commento o citazione, abilitati da `meetings.fase`; riepilogo medie e "chi ha cambiato idea" a fase chiusa; live con Realtime. |
 | P0 | Admin ⚙️ (contestuale) | Impostazioni club (modalità, categoria iniziale, turni di attesa); membri (approva/disattiva); proposte (modifica/ritira/inserisci per conto di); estrazione (conferma/forza); incontro (crea/modifica, "Fase successiva"). |
-| P1 | Archivio | "La nostra libreria": libri letti come dorsi su scaffale, classifica, dettaglio con citazioni. |
-| P1 | Profilo | Proposte, voti dati, media ricevuta, "tessera del club". |
+| P1 ✅ | Archivio | "La nostra libreria" (`/libreria`): classifica per media voti (rpc `classifica`), dettaglio `/libreria/:id` che riusa il riepilogo dell'incontro (medie, citazioni). |
+| P1 ✅ | Profilo | `/profilo` (avatar nell'header): "tessera del club" con statistiche, proprie proposte con media, scelta tema Automatico/Giorno/Notte, guida installazione, esci. |
 | P2 | Extra | Web Push (iOS ≥ 16.4, solo PWA installata); citazione condivisibile come immagine per WhatsApp. |
 
 Navigazione: **tab bar in basso** a 4 voci — Home · Proposte · Incontro · Libreria — con l'ingranaggio ⚙️ nell'header solo per gli admin.
@@ -279,10 +279,11 @@ Le variabili CSS in `styles/tokens.css` cambiano con `.dark`, così ogni compone
 ---
 
 ## 6. PWA
-- `vite-plugin-pwa`, `registerType: 'prompt'` (toast "Nuova versione disponibile").
-- Manifest: `name`, `short_name`, `display: standalone`, colori della sez. 5.7, icone 192/512 + `maskable`, `start_url: '/'`.
-- iOS: `apple-touch-icon` 180 px, `apple-mobile-web-app-capable`, splash screen; pagina guida "Condividi → Aggiungi alla schermata Home".
-- Service worker: precache della **shell e dei font**; chiamate Supabase **network-only**; pagina offline a tema ("Sei senza rete: segna la pagina e riprova").
+- ✅ `vite-plugin-pwa`, `registerType: 'prompt'`: barra "È uscita una nuova versione dell'app" con **Aggiorna** (`src/ui/AvvisiApp.tsx`).
+- Icone: sorgente `public/favicon.svg`; PNG/ICO generati con `npm run icons` (`pwa-assets.config.ts`, preset minimal-2023) e committati. Manifest con icone elencate a mano in `vite.config.ts`.
+- iOS: `apple-touch-icon` 180 px e meta `apple-mobile-web-app-*` in `index.html`; guida "Condividi → Aggiungi alla schermata Home" nel Profilo (nascosta se già installata).
+- Service worker (solo build, non in dev): precache della shell e dei font **solo latin** (~750 KB); Supabase non in cache (network-only); striscia "Sei senza rete" quando offline.
+- Tema scuro: `src/lib/tema.ts` (localStorage `tema` = `chiaro`/`scuro`, assente = di sistema) + script inline in `index.html` che applica `.dark` prima del primo paint: le due regole vanno tenute allineate.
 - Rewrite SPA `/* → /index.html` su Vercel.
 
 ---
@@ -291,7 +292,7 @@ Le variabili CSS in `styles/tokens.css` cambiano con `.dark`, così ogni compone
 - **Locale**: `supabase start` (Docker) + `seed.sql` (4 membri, 8 proposte, 1 incontro).
 - **pgTAP**: limite 1 breve + 1 libero; breve > 250 pag. rifiutato; con `turni_attesa = 2` il vincitore rientra alla terza estrazione e non può proporre nel frattempo; alternanza in modalità `alternata`; errore senza candidati; non-admin non estrae né cambia `club_settings`; voto fuori fase o fuori scala (0, 6) rifiutato; un membro non cambia `ruolo`/`stato`; utente `in_attesa` non legge nulla.
 - **Vitest** (`npm test`): mapping Google Books / Open Library → libro (pagine mancanti, copertina http→https), calcolo categoria.
-- **Playwright** (`npm run test:e2e`, richiede `supabase start`): login OTP con codice letto da Mailpit → proposta manuale sullo scaffale → ritiro, su viewport iPhone 13. `mese.spec.ts`: ciclo completo con due browser (admin + membro): estrazione vista in diretta, invito, presenza, voto a freddo e finale, riepilogo, chiusura. Ogni run consuma un libro del seed: `supabase db reset` ogni ~6 run o dopo un run fallito. Riusa il dev server sulla 5173 (Vite 8 non ne avvia due per progetto).
+- **Playwright** (`npm run test:e2e`, richiede `supabase start`): login OTP con codice letto da Mailpit → proposta manuale sullo scaffale → ritiro, su viewport iPhone 13. `mese.spec.ts`: ciclo completo con due browser (admin + membro): estrazione vista in diretta, invito, presenza, voto a freddo e finale, riepilogo, chiusura, poi Libreria, Profilo e tema Notte persistente dopo il reload. Ogni run consuma un libro del seed: `supabase db reset` ogni ~6 run o dopo un run fallito. Riusa il dev server sulla 5173 (Vite 8 non ne avvia due per progetto).
 - **Realtime**: in pubblicazione `books`, `draws`, `meetings`, `meeting_attendance`, `reading_progress`, `club_settings`. `reviews` esclusa (RLS nasconde i voti altrui): i conteggi arrivano da `meeting_stats` ogni 15 s. `useRealtime` invalida le query anche al `SUBSCRIBED`, per recuperare modifiche avvenute prima dell'iscrizione.
 - **Deploy**: il push su GitHub ridistribuisce solo il frontend (Vercel). DB e funzioni da CLI: `npx supabase db push --remote` e `npx supabase functions deploy cerca-libri`. Nel progetto cloud mancano i grant di default a `authenticated`: ogni nuova tabella va concessa esplicitamente in migrazione (vedi `20261216220000_grants_authenticated.sql`). Google OAuth resta in modalità "Test": ogni Gmail va aggiunta come test user.
 - **Lezione appresa**: `random()` dentro una `WHERE` viene rivalutato per riga (sorteggio non uniforme, a volte nessun vincitore). Va calcolato una volta in una variabile (`20261216232000_fix_sorteggio.sql`).
@@ -309,8 +310,8 @@ Le variabili CSS in `styles/tokens.css` cambiano con `.dark`, così ogni compone
 | 16–20 dic | Setup, design system, schema | Repo, Vite+TS+Tailwind con token e font, componenti base (`Button`, `Card`, `BookCover`); Supabase locale, migrazioni + RLS + seed, pgTAP verdi; progetto Google Cloud (OAuth + chiave Books); SMTP configurato. |
 | 21–24 dic | Auth + Proposte ✅ (preview da fare) | Login Google + OTP, approvazione membri, Edge Function ricerca libri, proposte con limiti e scaffale. Deploy di preview. |
 | 27–30 dic | Estrazione + Incontro + Voti ✅ | RPC estrazione + animazione, invito con presenze, segnalibro, fasi di voto, riepilogo, Realtime. |
-| 31 dic–3 gen | PWA + prova generale | Icone, manifest, SW, tema scuro; installazione su iPhone e Android **con login Google provato dalla PWA installata**; prova completa con i 4 membri; reset dati di prova. |
-| Primi di gennaio | 🚀 Lancio | Link sul gruppo WhatsApp, approvazioni, proposte, **prima estrazione ufficiale**. Poi P1 (Libreria, Profilo). |
+| 31 dic–3 gen | ✅ PWA + prova generale (+ Libreria e Profilo anticipati) | Icone, manifest, SW, tema scuro; installazione su iPhone e Android **con login Google provato dalla PWA installata**; prova completa con i 4 membri; reset dati di prova. |
+| Primi di gennaio | 🚀 Lancio | Link sul gruppo WhatsApp, approvazioni, proposte, **prima estrazione ufficiale**. Poi P2 (Web Push, citazione condivisibile). |
 
 ---
 
