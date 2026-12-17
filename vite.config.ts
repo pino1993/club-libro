@@ -10,6 +10,10 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
+      // Service worker nostro (src/sw.ts) per ricevere le notifiche push.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       // Icone generate da public/favicon.svg con `npm run icons`.
       manifest: {
         name: 'Club del Libro',
@@ -29,10 +33,9 @@ export default defineConfig({
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      injectManifest: {
         // Solo la shell e i font latini: i dati Supabase passano sempre dalla rete.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-wght-*.woff2'],
-        navigateFallback: '/index.html',
       },
     }),
   ],

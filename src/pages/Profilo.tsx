@@ -1,8 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
-import { Download, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bell, BellOff, Download, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useClassifica } from '../hooks/useClassifica'
+import { messaggioErrore } from '../lib/errori'
+import { attivaNotifiche, disattivaNotifiche, iscrizioneAttuale, pushSupportato } from '../lib/push'
 import { supabase } from '../lib/supabase'
 import { useTema, type Tema } from '../lib/tema'
 import { Avatar } from '../ui/Avatar'
@@ -91,6 +93,7 @@ export default function Profilo() {
       </section>
 
       <SceltaTema />
+      <Notifiche />
       <Installa />
 
       <Button variant="secondary" onClick={signOut}>
@@ -135,6 +138,51 @@ function SceltaTema() {
         ))}
       </div>
     </fieldset>
+  )
+}
+
+function Notifiche() {
+  const supportato = pushSupportato()
+  const { data: attive, isPending } = useQuery({
+    queryKey: ['notifiche'],
+    queryFn: async () => (await iscrizioneAttuale()) !== null,
+    enabled: supportato,
+  })
+  const queryClient = useQueryClient()
+  const cambia = useMutation({
+    mutationFn: (accendi: boolean) => (accendi ? attivaNotifiche() : disattivaNotifiche()),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['notifiche'] }),
+  })
+
+  let testo = 'Ti avvisiamo per estrazione, incontro e apertura dei voti.'
+  if (!supportato) {
+    testo = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      ? "Su iPhone le notifiche arrivano solo con l'app installata (iOS 16.4 o successivo)."
+      : 'Questo browser non supporta le notifiche.'
+  } else if (Notification.permission === 'denied') {
+    testo = 'Hai bloccato le notifiche: riattivale dalle impostazioni del telefono per questa app.'
+  }
+
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex gap-3">
+        {attive ? <Bell size={20} className="mt-0.5 shrink-0 text-wine" aria-hidden /> : <BellOff size={20} className="mt-0.5 shrink-0 text-ink-muted" aria-hidden />}
+        <div className="flex flex-col gap-1 text-sm">
+          <p className="font-semibold">Notifiche {attive ? 'attive' : 'spente'}</p>
+          <p className="text-ink-muted">{testo}</p>
+        </div>
+      </div>
+      {supportato && Notification.permission !== 'denied' && (
+        <Button variant={attive ? 'ghost' : 'secondary'} disabled={isPending || cambia.isPending} onClick={() => cambia.mutate(!attive)}>
+          {attive ? 'Disattiva notifiche' : 'Attiva notifiche'}
+        </Button>
+      )}
+      {cambia.isError && (
+        <p role="alert" className="text-sm text-wine">
+          {messaggioErrore(cambia.error)}
+        </p>
+      )}
+    </Card>
   )
 }
 

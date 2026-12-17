@@ -8,6 +8,7 @@ import { useRealtime } from '../hooks/useRealtime'
 import type { Categoria } from '../lib/books'
 import type { Database } from '../lib/database.types'
 import { messaggioErrore } from '../lib/errori'
+import { avvisa } from '../lib/push'
 import { supabase } from '../lib/supabase'
 import { BookCover } from '../ui/BookCover'
 import { Button } from '../ui/Button'
@@ -96,7 +97,10 @@ export default function Estrazione() {
       if (error) throw error
       return draw
     },
-    onSuccess: rivela,
+    onSuccess: (draw) => {
+      avvisa('estrazione')
+      return rivela(draw)
+    },
   })
 
   const forza = useMutation({
@@ -105,7 +109,10 @@ export default function Estrazione() {
       if (error) throw error
       return draw
     },
-    onSuccess: rivela,
+    onSuccess: (draw) => {
+      avvisa('estrazione')
+      return rivela(draw)
+    },
   })
 
   function fineRivelazione() {

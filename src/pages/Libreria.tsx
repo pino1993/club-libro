@@ -97,7 +97,7 @@ export function LibroLetto() {
             </div>
           </header>
           {data.incontro?.fase === 'concluso' ? (
-            <Riepilogo meetingId={data.incontro.id} />
+            <Riepilogo meetingId={data.incontro.id} libro={data} />
           ) : (
             <p className="text-center text-sm text-ink-muted">I voti compaiono quando l'incontro è concluso.</p>
           )}

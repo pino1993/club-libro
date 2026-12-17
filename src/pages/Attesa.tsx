@@ -1,19 +1,30 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Hourglass } from 'lucide-react'
+import { useEffect } from 'react'
 import { Navigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { Caricamento } from '../auth/guards'
+import { avvisa } from '../lib/push'
 import { Button } from '../ui/Button'
 
 export default function Attesa() {
   const { session, profile, loading, isMember, signOut } = useAuth()
   const queryClient = useQueryClient()
 
+  const disattivo = profile?.stato === 'disattivo'
+
+  // Avvisa gli admin una volta sola per dispositivo; la funzione accetta solo profili nuovi in attesa.
+  useEffect(() => {
+    if (profile?.stato !== 'in_attesa') return
+    const chiave = `nuovo-socio-avvisato-${profile.id}`
+    if (localStorage.getItem(chiave)) return
+    localStorage.setItem(chiave, '1')
+    avvisa('nuovo_socio')
+  }, [profile?.id, profile?.stato])
+
   if (loading) return <Caricamento />
   if (!session) return <Navigate to="/login" replace />
   if (isMember) return <Navigate to="/" replace />
-
-  const disattivo = profile?.stato === 'disattivo'
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-6 px-6 text-center">

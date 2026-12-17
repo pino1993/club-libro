@@ -192,6 +192,21 @@ select is((select count(*) from public.meeting_votes((select id from incontro)))
 select is((select cambio from public.meeting_votes((select id from incontro)) where user_id = '0a000000-0000-0000-0000-000000000002'),
   -1, 'si vede chi ha cambiato idea');
 
+-- ===================== NOTIFICHE PUSH =====================
+select lives_ok($$ select public.salva_push('https://push.test/1', 'k', 'a') $$, 'un membro registra il suo dispositivo');
+select is((select count(*) from public.push_subscriptions), 1::bigint, 'il membro vede la propria iscrizione');
+select throws_ok($$ insert into public.push_subscriptions (endpoint, user_id, p256dh, auth)
+  values ('https://push.test/x', auth.uid(), 'k', 'a') $$, '42501', null, 'le iscrizioni si scrivono solo via RPC');
+select set_config('request.jwt.claims', '{"sub":"0a000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select is((select count(*) from public.push_subscriptions), 0::bigint, 'non si vedono le iscrizioni degli altri');
+select lives_ok($$ select public.salva_push('https://push.test/1', 'k2', 'a2') $$, 'lo stesso dispositivo passa a un altro utente');
+select is((select count(*) from public.push_subscriptions), 1::bigint, 'l''iscrizione ora è del nuovo utente');
+select lives_ok($$ select public.rimuovi_push('https://push.test/1') $$, 'un membro disattiva le notifiche');
+select is((select count(*) from public.push_subscriptions), 0::bigint, 'iscrizione rimossa');
+select set_config('request.jwt.claims', '{"sub":"0a000000-0000-0000-0000-0000000000ff","role":"authenticated"}', true);
+select throws_ok($$ select public.salva_push('https://push.test/2', 'k', 'a') $$, '42501', null,
+  'chi è in attesa non si iscrive alle notifiche');
+
 -- ===================== GESTIONE MEMBRI =====================
 select set_config('request.jwt.claims', '{"sub":"0a000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 select throws_ok($$ select public.imposta_membro(auth.uid(), 'disattivo') $$, 'P0001', null,

@@ -155,6 +155,26 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"p256dh": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"p256dh": string,"user_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"p256dh"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"reading_progress": {
                   Row: {
                     "book_id": string,"percentuale": number,"updated_at": string,"user_id": string
@@ -314,6 +334,15 @@ isOneToOne: false
                            },
 "membri_in_attesa":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"ping":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"rimuovi_push":
+{ Args: { "p_endpoint": string }; Returns: undefined
+                           },
+"salva_push":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string }; Returns: undefined
                            }
           }
           Enums: {

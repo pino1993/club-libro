@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Check, MapPin, Quote, Star, UtensilsCrossed, X } from 'lucide-react'
+import { CalendarDays, Check, MapPin, Quote, Share2, Star, UtensilsCrossed, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useLibroCorrente } from '../hooks/useLibroCorrente'
 import { useRealtime } from '../hooks/useRealtime'
+import { condividiCartolina, type DatiCartolina } from '../lib/cartolina'
 import type { Database } from '../lib/database.types'
 import { formatoData, perInputLocale } from '../lib/date'
 import { messaggioErrore } from '../lib/errori'
+import { avvisa } from '../lib/push'
 import { supabase } from '../lib/supabase'
 import { Avatar } from '../ui/Avatar'
 import { BookCover } from '../ui/BookCover'
@@ -91,7 +93,7 @@ export default function Incontro() {
           <Fasi incontro={incontro} />
           {incontro.fase === 'programmato' && <Presenze meetingId={incontro.id} />}
           {(incontro.fase === 'voto_freddo' || incontro.fase === 'voto_finale') && <Voto incontro={incontro} />}
-          {incontro.fase === 'concluso' && <Riepilogo meetingId={incontro.id} />}
+          {incontro.fase === 'concluso' && <Riepilogo meetingId={incontro.id} libro={libro} />}
           {!libroCorrente && (
             <Link to="/estrazione" className="text-center font-semibold text-wine underline-offset-4 hover:underline">
               Il libro è chiuso: vai alla prossima estrazione →
@@ -147,6 +149,7 @@ function FormIncontro({ bookId, incontro, onFatto }: { bookId: string; incontro:
       if (error) throw error
     },
     onSuccess: () => {
+      avvisa('incontro', { modificato: incontro !== null })
       queryClient.invalidateQueries({ queryKey: ['libro-corrente'] })
       onFatto()
     },
@@ -402,7 +405,7 @@ function Stelle({ valore, onChange }: { valore: number | null; onChange: (v: num
   )
 }
 
-export function Riepilogo({ meetingId }: { meetingId: string }) {
+export function Riepilogo({ meetingId, libro }: { meetingId: string; libro: { titolo: string; autore: string } }) {
   const { data: stats } = useStats(meetingId, false)
   const { data: voti = [] } = useQuery({
     queryKey: ['voti', meetingId],
@@ -456,9 +459,28 @@ export function Riepilogo({ meetingId }: { meetingId: string }) {
             </blockquote>
           )}
           {v.commento && <p className="text-sm">{v.commento}</p>}
-          <p className="text-xs text-ink-muted">— {v.nome}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-ink-muted">— {v.nome}</p>
+            {v.citazione && <CondividiCitazione dati={{ citazione: v.citazione, nome: v.nome, titolo: libro.titolo, autore: libro.autore }} />}
+          </div>
         </Card>
       ))}
+    </div>
+  )
+}
+
+function CondividiCitazione({ dati }: { dati: DatiCartolina }) {
+  const condividi = useMutation({ mutationFn: () => condividiCartolina(dati) })
+  return (
+    <div className="flex flex-col items-end">
+      <Button variant="ghost" className="min-h-9 px-3" onClick={() => condividi.mutate()} disabled={condividi.isPending}>
+        <Share2 size={16} aria-hidden /> {condividi.isPending ? 'Preparo…' : 'Condividi'}
+      </Button>
+      {condividi.isError && (
+        <p role="alert" className="text-sm text-wine">
+          {messaggioErrore(condividi.error)}
+        </p>
+      )}
     </div>
   )
 }
@@ -482,6 +504,8 @@ function AdminFase({ incontro, libroInLettura }: { incontro: Meeting; libroInLet
       const { error } = await supabase.rpc('avanza_fase', { p_meeting_id: incontro.id })
       if (error) throw error
     },
+    // La funzione avvisa solo se la nuova fase apre un voto.
+    onSuccess: () => avvisa('fase'),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['libro-corrente'] })
       queryClient.invalidateQueries({ queryKey: ['stats', incontro.id] })
