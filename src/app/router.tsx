@@ -11,12 +11,14 @@ import Privacy from '../pages/Privacy'
 import Profilo from '../pages/Profilo'
 import Proposte from '../pages/Proposte'
 import { Prossimamente } from '../pages/Prossimamente'
+import Termini from '../pages/Termini'
 import { AppShell } from '../ui/AppShell'
 
 export const router = createBrowserRouter([
   { element: <GuestOnly />, children: [{ path: '/login', element: <Login /> }] },
   { path: '/attesa', element: <Attesa /> },
   { path: '/privacy', element: <Privacy /> },
+  { path: '/termini', element: <Termini /> },
   {
     element: <RequireMember />,
     children: [
