@@ -126,7 +126,7 @@ $$;
 
 **`meeting_attendance`** — `meeting_id`, `user_id`, `presente boolean`, `updated_at`; PK `(meeting_id, user_id)`
 
-**`reading_progress`** — `user_id`, `book_id`, `percentuale int check (0..100)`, `updated_at`; PK `(user_id, book_id)`
+**`reading_progress`** — `user_id`, `book_id`, `percentuale int check (0..100)`, `pagina int check (>= 0)`, `updated_at`; PK `(user_id, book_id)`. Il segnalibro si sposta a pagine e salva entrambi i valori (percentuale per difetto, usata da barre e promemoria); la `pagina` vale solo se concorda con la percentuale (`src/lib/segnalibro.ts`).
 
 **`reviews`** — `meeting_id`, `user_id`, `voto_freddo smallint check (1..5)`, `voto_finale smallint check (1..5)`, `commento`, `citazione`, `updated_at`; PK `(meeting_id, user_id)`. Vota anche il proponente.
 

@@ -25,6 +25,15 @@ test('estrazione, incontro e voti fino alla chiusura del libro', async ({ browse
   await expect(marco.getByText('Il libro del mese è…')).toBeVisible({ timeout: 10_000 })
   await expect(marco.getByRole('heading', { level: 1 })).toHaveText(titolo)
 
+  // Segnalibro a pagine: i tocchi ravvicinati su + arrivano tutti al database.
+  await marco.getByRole('link', { name: 'Home' }).click()
+  const salvato = marco.waitForResponse(
+    (r) => r.url().includes('/reading_progress') && r.request().method() === 'POST' && r.request().postDataJSON().pagina === 3,
+  )
+  for (let i = 0; i < 3; i++) await marco.getByRole('button', { name: 'Una pagina avanti' }).click()
+  expect((await salvato).ok()).toBe(true)
+  await marco.reload()
+  await expect(marco.getByText(/pagina 3 di \d+/)).toBeVisible()
   // L'admin fissa l'incontro; Marco risponde all'invito.
   await giulia.getByRole('link', { name: 'Incontro' }).click()
   await giulia.getByLabel('Data e ora').fill('2027-01-20T21:00')

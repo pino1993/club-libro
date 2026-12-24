@@ -177,14 +177,14 @@ isOneToOne: false
                   ]
                 },"reading_progress": {
                   Row: {
-                    "book_id": string,"percentuale": number,"updated_at": string,"user_id": string
+                    "book_id": string,"pagina": number | null,"percentuale": number,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "book_id": string,"percentuale": number,"updated_at"?: string,"user_id": string
+                    "book_id": string,"pagina"?: number | null,"percentuale": number,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "book_id"?: string,"percentuale"?: number,"updated_at"?: string,"user_id"?: string
+                    "book_id"?: string,"pagina"?: number | null,"percentuale"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

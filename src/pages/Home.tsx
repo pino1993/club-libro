@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, MapPin } from 'lucide-react'
+import { CalendarDays, MapPin, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth'
@@ -7,9 +7,11 @@ import { useLibroCorrente } from '../hooks/useLibroCorrente'
 import { useRealtime } from '../hooks/useRealtime'
 import { formatoData } from '../lib/date'
 import { messaggioErrore } from '../lib/errori'
+import { paginaCorrente, percentualeDaPagina } from '../lib/segnalibro'
 import { supabase } from '../lib/supabase'
 import { Avatar } from '../ui/Avatar'
 import { BookCover } from '../ui/BookCover'
+import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 
 export default function Home() {
@@ -79,12 +81,12 @@ function Segnalibro({ bookId, pagine }: { bookId: string; pagine: number }) {
   const { profile } = useAuth()
   const queryClient = useQueryClient()
 
-  const { data: righe = [] } = useQuery({
+  const { data: righe } = useQuery({
     queryKey: ['avanzamento', bookId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('reading_progress')
-        .select('user_id, percentuale, profilo:profiles(nome, avatar_url)')
+        .select('user_id, pagina, percentuale, profilo:profiles(nome, avatar_url)')
         .eq('book_id', bookId)
         .order('percentuale', { ascending: false })
       if (error) throw error
@@ -92,43 +94,85 @@ function Segnalibro({ bookId, pagine }: { bookId: string; pagine: number }) {
     },
   })
 
-  const mia = righe.find((r) => r.user_id === profile?.id)?.percentuale ?? 0
+  const mia = paginaCorrente(righe?.find((r) => r.user_id === profile?.id), pagine)
   const [bozza, setBozza] = useState<number | null>(null)
   const valore = bozza ?? mia
 
+  const mutationKey = ['salva-avanzamento', bookId]
   const salva = useMutation({
-    mutationFn: async (percentuale: number) => {
+    mutationKey,
+    // In coda, uno dopo l'altro: i tocchi rapidi su − e + arrivano al database nell'ordine giusto.
+    scope: { id: `avanzamento-${bookId}` },
+    mutationFn: async (pagina: number) => {
       const { error } = await supabase
         .from('reading_progress')
-        .upsert({ user_id: profile!.id, book_id: bookId, percentuale }, { onConflict: 'user_id,book_id' })
+        .upsert(
+          { user_id: profile!.id, book_id: bookId, pagina, percentuale: percentualeDaPagina(pagina, pagine) },
+          { onConflict: 'user_id,book_id' },
+        )
       if (error) throw error
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['avanzamento', bookId] }).then(() => setBozza(null)),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['avanzamento', bookId] })
+      // Con altri salvataggi in coda lo slider resta sull'ultimo valore scelto.
+      if (queryClient.isMutating({ mutationKey }) === 1) setBozza(null)
+    },
   })
 
-  const conferma = () => valore !== mia && !salva.isPending && salva.mutate(valore)
-  const altri = righe.filter((r) => r.user_id !== profile?.id)
+  function conferma(pagina: number) {
+    if (pagina !== (salva.isPending ? salva.variables : mia)) salva.mutate(pagina)
+  }
+
+  function sposta(pagina: number) {
+    setBozza(pagina)
+    conferma(pagina)
+  }
+
+  const altri = righe?.filter((r) => r.user_id !== profile?.id) ?? []
 
   return (
     <Card className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-lg font-semibold">Il tuo segnalibro</h2>
         <p className="text-sm text-ink-muted">
-          <strong className="text-ink">{valore}%</strong> · pag. {Math.round((pagine * valore) / 100)} di {pagine}
+          <strong className="text-ink">
+            pagina {valore} di {pagine}
+          </strong>{' '}
+          · {percentualeDaPagina(valore, pagine)}%
         </p>
       </div>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={valore}
-        aria-label="Percentuale letta"
-        onChange={(e) => setBozza(Number(e.target.value))}
-        onPointerUp={conferma}
-        onKeyUp={conferma}
-        className="w-full accent-wine"
-      />
+      <div className="flex items-center gap-2">
+        <Button
+          variant="secondary"
+          className="size-11 shrink-0 touch-manipulation px-0!"
+          aria-label="Una pagina indietro"
+          disabled={!righe || valore <= 0}
+          onClick={() => sposta(valore - 1)}
+        >
+          <Minus size={18} aria-hidden />
+        </Button>
+        <input
+          type="range"
+          min={0}
+          max={pagine}
+          value={valore}
+          disabled={!righe}
+          aria-label="Pagina raggiunta"
+          onChange={(e) => setBozza(Number(e.target.value))}
+          onPointerUp={(e) => conferma(Number(e.currentTarget.value))}
+          onKeyUp={(e) => conferma(Number(e.currentTarget.value))}
+          className="min-w-0 flex-1 accent-wine"
+        />
+        <Button
+          variant="secondary"
+          className="size-11 shrink-0 touch-manipulation px-0!"
+          aria-label="Una pagina avanti"
+          disabled={!righe || valore >= pagine}
+          onClick={() => sposta(valore + 1)}
+        >
+          <Plus size={18} aria-hidden />
+        </Button>
+      </div>
       {salva.isError && (
         <p role="alert" className="text-sm text-wine">
           {messaggioErrore(salva.error)}
