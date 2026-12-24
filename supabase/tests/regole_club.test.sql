@@ -207,6 +207,51 @@ select set_config('request.jwt.claims', '{"sub":"0a000000-0000-0000-0000-0000000
 select throws_ok($$ select public.salva_push('https://push.test/2', 'k', 'a') $$, '42501', null,
   'chi è in attesa non si iscrive alle notifiche');
 
+select throws_ok($$ select * from public.promemoria_da_inviare() $$, '42501', null, 'un utente non legge i promemoria');
+
+-- ===================== PROMEMORIA =====================
+reset role;
+select ok(has_table_privilege('service_role', 'public.profiles', 'select')
+  and has_table_privilege('service_role', 'public.push_subscriptions', 'delete'), 'le Edge Function leggono i dati che servono');
+
+-- Libro estratto il 1° marzo 2027, incontro il 22 marzo. M1 risponde e aggiorna il segnalibro il 10; M2 non fa nulla;
+-- M3 ha finito il libro ma non ha risposto; P è in attesa.
+update public.books set stato = 'letto' where stato = 'in_lettura';
+insert into public.books (id, titolo, autore, pagine, categoria, proposto_da, stato) values
+  ('0b000000-0000-0000-0000-000000000001', 'Promemoria', 'X', 100, 'breve', '0a000000-0000-0000-0000-000000000001', 'in_lettura');
+insert into public.draws (book_id, vincitore_id, categoria, modalita, created_at) values
+  ('0b000000-0000-0000-0000-000000000001', '0a000000-0000-0000-0000-000000000001', 'breve', 'libera', '2027-03-01 12:00+01');
+insert into public.meetings (id, book_id, data_ora) values
+  ('0c000000-0000-0000-0000-000000000001', '0b000000-0000-0000-0000-000000000001', '2027-03-22 21:00+01');
+insert into public.meeting_attendance (meeting_id, user_id, presente) values
+  ('0c000000-0000-0000-0000-000000000001', '0a000000-0000-0000-0000-000000000001', false);
+insert into public.reading_progress (user_id, book_id, percentuale, updated_at) values
+  ('0a000000-0000-0000-0000-000000000001', '0b000000-0000-0000-0000-000000000001', 40, '2027-03-10 12:00+01'),
+  ('0a000000-0000-0000-0000-000000000003', '0b000000-0000-0000-0000-000000000001', 100, '2027-03-08 12:00+01');
+delete from public.push_subscriptions;
+insert into public.push_subscriptions (endpoint, user_id, p256dh, auth) values
+  ('https://push.test/m1', '0a000000-0000-0000-0000-000000000001', 'k', 'a'),
+  ('https://push.test/m2', '0a000000-0000-0000-0000-000000000002', 'k', 'a'),
+  ('https://push.test/m3', '0a000000-0000-0000-0000-000000000003', 'k', 'a'),
+  ('https://push.test/p', '0a000000-0000-0000-0000-0000000000ff', 'k', 'a');
+create function pg_temp.promemoria(p_oggi date) returns text language sql as $$
+  select coalesce(string_agg(tipo || ':' || split_part(endpoint, '/', 4), ' ' order by tipo, endpoint), '')
+  from public.promemoria_da_inviare(p_oggi)
+$$;
+
+select is(pg_temp.promemoria('2027-03-01'), '', 'nessun promemoria il giorno dell''estrazione');
+select is(pg_temp.promemoria('2027-03-08'), 'segnalibro:m2', 'dopo 7 giorni si ricorda il segnalibro a chi è fermo');
+select is(pg_temp.promemoria('2027-03-09'), '', 'il segnalibro non si ricorda ogni giorno');
+select is(pg_temp.promemoria('2027-03-15'), 'presenza:m2 presenza:m3 segnalibro:m2',
+  'a 7 giorni dall''incontro si scrive solo a chi non ha risposto');
+select is(pg_temp.promemoria('2027-03-17'), 'segnalibro:m1', 'i 7 giorni ripartono dall''ultimo aggiornamento');
+select is(pg_temp.promemoria('2027-03-19'), 'presenza:m2 presenza:m3', 'promemoria presenza a 3 giorni');
+select is(pg_temp.promemoria('2027-03-21'), 'presenza:m2 presenza:m3', 'promemoria presenza il giorno prima');
+select is(pg_temp.promemoria('2027-03-29'), '', 'nessun promemoria a incontro passato');
+update public.meetings set fase = 'voto_freddo' where id = '0c000000-0000-0000-0000-000000000001';
+select is(pg_temp.promemoria('2027-03-15'), '', 'nessun promemoria quando si vota');
+set local role authenticated;
+
 -- ===================== GESTIONE MEMBRI =====================
 select set_config('request.jwt.claims', '{"sub":"0a000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 select throws_ok($$ select public.imposta_membro(auth.uid(), 'disattivo') $$, 'P0001', null,

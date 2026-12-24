@@ -154,7 +154,7 @@ function Notifiche() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['notifiche'] }),
   })
 
-  let testo = 'Ti avvisiamo per estrazione, incontro e apertura dei voti.'
+  let testo = 'Ti avvisiamo per estrazione, incontro e apertura dei voti, e ti ricordiamo di aggiornare il segnalibro e di dire se ci sarai.'
   if (!supportato) {
     testo = /iPhone|iPad|iPod/.test(navigator.userAgent)
       ? "Su iPhone le notifiche arrivano solo con l'app installata (iOS 16.4 o successivo)."

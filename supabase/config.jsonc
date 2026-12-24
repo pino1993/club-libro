@@ -460,6 +460,13 @@
     }
   },
 
+  "functions": {
+    // Chiamata da pg_cron senza utente: si autentica con un segreto nel Vault.
+    "promemoria": {
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

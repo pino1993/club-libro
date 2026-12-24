@@ -33,6 +33,21 @@ export function messaggioFase(fase: string, titolo: string): Messaggio | null {
   return null
 }
 
+export function messaggioPresenza(dataOra: string, giorni: number): Messaggio {
+  const quando = giorni === 1 ? 'domani' : `tra ${giorni} giorni`
+  return {
+    titolo: `🗓️ L'incontro è ${quando}: ci sarai?`,
+    testo: `${formattaData(dataOra)}. Rispondi «Ci sono» o «Non ci sono».`,
+    url: '/incontro',
+    tag: 'presenza',
+  }
+}
+
+export function messaggioSegnalibro(titolo: string, percentuale: number): Messaggio {
+  const testo = percentuale > 0 ? `Eri al ${percentuale}% di «${titolo}». Aggiorna il segnalibro!` : `Hai iniziato «${titolo}»? Sposta il segnalibro!`
+  return { titolo: '🔖 A che punto sei?', testo, url: '/', tag: 'segnalibro' }
+}
+
 export function messaggioNuovoSocio(nome: string): Messaggio {
   return { titolo: '👋 Nuovo socio in attesa', testo: `${nome} vuole entrare nel club.`, url: '/admin/membri', tag: 'nuovo-socio' }
 }

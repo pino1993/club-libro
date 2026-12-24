@@ -50,5 +50,7 @@ export async function disattivaNotifiche() {
 
 // Fire-and-forget: un avviso non recapitato non deve bloccare l'azione appena riuscita.
 export function avvisa(evento: Evento, extra?: { modificato?: boolean }) {
-  void supabase.functions.invoke('notifica', { body: { evento, ...extra } }).catch(() => {})
+  void supabase.functions.invoke('notifica', { body: { evento, ...extra } }).then(({ error }) => {
+    if (error) console.warn('Notifica non inviata:', error)
+  })
 }
