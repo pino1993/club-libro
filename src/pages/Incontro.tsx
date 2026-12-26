@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Check, MapPin, Quote, Share2, Star, UtensilsCrossed, X } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Check, MapPin, Quote, Share2, Star, UtensilsCrossed, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useLibroCorrente } from '../hooks/useLibroCorrente'
 import { useRealtime } from '../hooks/useRealtime'
+import { linkGoogleCalendar, scaricaIcs, type EventoIncontro } from '../lib/calendario'
 import { condividiCartolina, type DatiCartolina } from '../lib/cartolina'
 import type { Database } from '../lib/database.types'
 import { formatoData, perInputLocale } from '../lib/date'
@@ -89,7 +90,7 @@ export default function Incontro() {
         )
       ) : (
         <>
-          <Invito incontro={incontro} onModifica={isAdmin && incontro.fase !== 'concluso' ? () => setModifica(true) : undefined} />
+          <Invito incontro={incontro} titoloLibro={libro.titolo} onModifica={isAdmin && incontro.fase !== 'concluso' ? () => setModifica(true) : undefined} />
           <Fasi incontro={incontro} />
           {incontro.fase === 'programmato' && <Presenze meetingId={incontro.id} />}
           {(incontro.fase === 'voto_freddo' || incontro.fase === 'voto_finale') && <Voto incontro={incontro} />}
@@ -106,7 +107,7 @@ export default function Incontro() {
   )
 }
 
-function Invito({ incontro, onModifica }: { incontro: Meeting; onModifica?: () => void }) {
+function Invito({ incontro, titoloLibro, onModifica }: { incontro: Meeting; titoloLibro: string; onModifica?: () => void }) {
   return (
     <Card className="flex flex-col gap-2 border-gold/40 bg-gold/5">
       <p className="flex items-center gap-2 font-serif text-lg first-letter:uppercase">
@@ -123,12 +124,40 @@ function Invito({ incontro, onModifica }: { incontro: Meeting; onModifica?: () =
           <UtensilsCrossed size={16} className="shrink-0 text-ink-muted" aria-hidden /> {incontro.note_extra}
         </p>
       )}
+      {incontro.fase === 'programmato' && (
+        <AggiungiAlCalendario
+          evento={{ id: incontro.id, dataOra: incontro.data_ora, titoloLibro, luogo: incontro.luogo, abbinamento: incontro.note_extra }}
+        />
+      )}
       {onModifica && (
         <Button variant="ghost" className="self-start px-0" onClick={onModifica}>
           Modifica invito
         </Button>
       )}
     </Card>
+  )
+}
+
+function AggiungiAlCalendario({ evento }: { evento: EventoIncontro }) {
+  return (
+    <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <CalendarPlus size={16} className="shrink-0 text-gold" aria-hidden /> Aggiungi al calendario
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <a
+          href={linkGoogleCalendar(evento)}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-sm font-semibold transition hover:border-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        >
+          Google Calendar
+        </a>
+        <Button variant="secondary" onClick={() => scaricaIcs(evento)}>
+          iPhone / Outlook
+        </Button>
+      </div>
+    </div>
   )
 }
 
